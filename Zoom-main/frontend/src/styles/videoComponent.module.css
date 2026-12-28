@@ -1,0 +1,1002 @@
+
+/* =========================================
+   GLOBAL
+========================================= */
+
+.appContainer {
+    min-height: 100vh;
+    width: 100%;
+    background: #0b1020;
+    color: #ffffff;
+    font-family: "Inter", "Roboto", sans-serif;
+    box-sizing: border-box;
+}
+
+.appContainer * {
+    box-sizing: border-box;
+}
+
+/* =========================================
+   BRAND
+========================================= */
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 21px;
+    font-weight: 750;
+    letter-spacing: -0.6px;
+}
+
+.brand svg {
+    color: #818cf8;
+    font-size: 29px;
+}
+
+/* =========================================
+   LOBBY
+========================================= */
+
+.lobbyWrapper {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 20px;
+
+    background:
+        radial-gradient(
+            circle at 15% 20%,
+            #25275a 0%,
+            transparent 35%
+        ),
+        radial-gradient(
+            circle at 85% 85%,
+            #172b50 0%,
+            transparent 35%
+        ),
+        #0b1020;
+}
+
+.lobbyCard {
+    width: 100%;
+    max-width: 1050px;
+
+    background: #151b2e;
+    border: 1px solid #29334b;
+    border-radius: 24px;
+
+    padding: 35px;
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+    align-items: center;
+
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+}
+
+.lobbyCard > .brand,
+.lobbyFooter {
+    grid-column: 1 / -1;
+}
+
+/* =========================================
+   LOBBY CONTENT
+========================================= */
+
+.lobbyContent {
+    padding: 20px 0;
+}
+
+.eyebrow {
+    color: #818cf8;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.lobbyContent h1 {
+    font-size: clamp(30px, 4vw, 46px);
+    line-height: 1.15;
+    letter-spacing: -1.5px;
+    margin: 17px 0;
+    color: #f8fafc;
+}
+
+.lobbyContent p {
+    color: #9ca8bd;
+    font-size: 15px;
+    line-height: 1.7;
+    margin-bottom: 28px;
+}
+
+/* =========================================
+   USERNAME INPUT
+========================================= */
+
+
+/* USERNAME INPUT */
+
+.usernameInput {
+    margin-bottom: 18px !important;
+}
+
+/* Input background and typed text */
+.usernameInput .MuiOutlinedInput-root {
+    color: #ffffff !important;
+    background: #0f1628 !important;
+    border-radius: 12px;
+}
+
+.usernameInput .MuiInputBase-input {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    caret-color: #ffffff !important;
+}
+
+/* Input label */
+.usernameInput .MuiInputLabel-root {
+    color: #a5b4fc !important;
+}
+
+/* Focused label */
+.usernameInput .MuiInputLabel-root.Mui-focused {
+    color: #818cf8 !important;
+}
+
+/* Placeholder */
+.usernameInput .MuiInputBase-input::placeholder {
+    color: #94a3b8 !important;
+    opacity: 1;
+}
+
+/* Default border */
+.usernameInput .MuiOutlinedInput-notchedOutline {
+    border-color: #34405a !important;
+}
+
+/* Hover border */
+.usernameInput .MuiOutlinedInput-root:hover
+.MuiOutlinedInput-notchedOutline {
+    border-color: #818cf8 !important;
+}
+
+/* Focus border */
+.usernameInput .MuiOutlinedInput-root.Mui-focused
+.MuiOutlinedInput-notchedOutline {
+    border-color: #818cf8 !important;
+}
+
+/* Browser autofill */
+.usernameInput input:-webkit-autofill {
+    -webkit-text-fill-color: #ffffff !important;
+    transition: background-color 5000s ease-in-out 0s;
+}
+
+
+/* =========================================
+   JOIN BUTTON
+========================================= */
+
+.joinButton {
+    min-height: 50px !important;
+    border-radius: 12px !important;
+
+    background: #6366f1 !important;
+
+    font-weight: 700 !important;
+    text-transform: none !important;
+    font-size: 15px !important;
+
+    transition: 0.25s ease !important;
+}
+
+.joinButton:hover {
+    background: #4f46e5 !important;
+    transform: translateY(-2px);
+}
+
+.joinButton.Mui-disabled {
+    background: #41466b !important;
+    color: #aab0d0 !important;
+}
+
+/* =========================================
+   CAMERA PREVIEW
+========================================= */
+
+.previewContainer {
+    position: relative;
+
+    background: #090e1a;
+    border-radius: 18px;
+    overflow: hidden;
+
+    aspect-ratio: 4 / 3;
+
+    border: 1px solid #303c55;
+}
+
+.previewVideo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.previewPlaceholder {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+
+    color: #94a3b8;
+    background: #111827;
+}
+
+.previewPlaceholder svg {
+    font-size: 45px;
+}
+
+.previewPlaceholder span {
+    font-size: 13px;
+}
+
+.previewLabel {
+    position: absolute;
+    bottom: 15px;
+    left: 15px;
+
+    background: rgba(0, 0, 0, 0.7);
+    padding: 9px 13px;
+
+    border-radius: 30px;
+    font-size: 12px;
+    z-index: 2;
+}
+
+.liveDot {
+    display: inline-block;
+
+    width: 8px;
+    height: 8px;
+
+    background: #22c55e;
+    border-radius: 50%;
+
+    margin-right: 7px;
+}
+
+/* =========================================
+   LOBBY FOOTER
+========================================= */
+
+.lobbyFooter {
+    border-top: 1px solid #29334b;
+    padding-top: 20px;
+
+    text-align: center;
+
+    color: #74819a;
+    font-size: 12px;
+}
+
+/* =========================================
+   MEETING CONTAINER
+========================================= */
+
+.meetingContainer {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow: hidden;
+
+    background: #0b1020;
+}
+
+/* =========================================
+   MEETING HEADER
+========================================= */
+
+.meetingHeader {
+    height: 72px;
+    min-height: 72px;
+
+    padding: 0 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    border-bottom: 1px solid #263149;
+    background: #11182a;
+}
+
+.meetingInfo {
+    color: #cbd5e1;
+    font-size: 13px;
+
+    background: #1d2940;
+
+    padding: 9px 16px;
+    border-radius: 30px;
+}
+
+.userInfo {
+    color: #dbeafe;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* =========================================
+   MAIN MEETING AREA
+========================================= */
+
+.meetingMain {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+
+    display: flex;
+    align-items: stretch;
+
+    gap: 18px;
+    padding: 18px 22px;
+
+    overflow: hidden;
+}
+
+/* =========================================
+   CONFERENCE AREA
+========================================= */
+
+.conferenceArea {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 16px;
+}
+
+/* =========================================
+   MAIN VIDEO
+========================================= */
+
+.mainVideoCard {
+    position: relative;
+
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+
+    background: #151e30;
+    border: 1px solid #303d55;
+    border-radius: 18px;
+}
+
+.mainVideo {
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    background: #080d18;
+    display: block;
+}
+
+/* VIDEO NAME */
+
+.videoName {
+    position: absolute;
+
+    bottom: 16px;
+    left: 16px;
+
+    padding: 9px 15px;
+
+    background: rgba(10, 15, 28, 0.8);
+    backdrop-filter: blur(10px);
+
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+
+    border-radius: 9px;
+    z-index: 2;
+}
+
+/* MAIN CAMERA OFF */
+
+.mainCameraOff {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    background: #151e30;
+    color: #a5b4fc;
+    z-index: 1;
+}
+
+.mainCameraOff svg {
+    font-size: 65px;
+}
+
+.mainCameraOff span {
+    font-size: 14px;
+}
+
+/* =========================================
+   PARTICIPANT STRIP
+========================================= */
+
+.participantStrip {
+    width: 100%;
+
+    min-height: 125px;
+    max-height: 155px;
+
+    display: flex;
+    justify-content: center;
+    align-items: stretch;
+
+    gap: 12px;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    padding-bottom: 3px;
+}
+
+/* PARTICIPANT TILE */
+
+.participantTile {
+    position: relative;
+
+    flex: 0 0 180px;
+    min-width: 150px;
+
+    height: 125px;
+
+    overflow: hidden;
+
+    background: #151e30;
+    border: 1px solid #34405a;
+    border-radius: 13px;
+}
+
+.tileVideo {
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    background: #080d18;
+    display: block;
+}
+
+/* PARTICIPANT NAME */
+
+.tileName {
+    position: absolute;
+
+    bottom: 8px;
+    left: 8px;
+    right: 8px;
+
+    padding: 6px 9px;
+
+    background: rgba(0, 0, 0, 0.7);
+
+    color: white;
+    font-size: 11px;
+
+    border-radius: 6px;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    z-index: 2;
+}
+
+/* TILE CAMERA OFF */
+
+.tileCameraOff {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #151e30;
+    color: #a5b4fc;
+}
+
+.tileCameraOff svg {
+    font-size: 35px;
+}
+
+/* =========================================
+   CHAT SIDEBAR
+========================================= */
+
+.chatSidebar {
+    flex: 0 0 290px;
+
+    width: 290px;
+    min-width: 250px;
+    max-width: 320px;
+
+    height: 100%;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    background: #151d30;
+
+    border: 1px solid #303b52;
+    border-radius: 16px;
+
+    overflow: hidden;
+}
+
+/* CHAT HEADER */
+
+.chatHeader {
+    min-height: 70px;
+
+    padding: 15px 17px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    border-bottom: 1px solid #303b52;
+}
+
+.chatHeader h3 {
+    margin: 0;
+    font-size: 15px;
+    color: #f8fafc;
+}
+
+.chatHeader p {
+    margin: 5px 0 0;
+    color: #8b98ad;
+    font-size: 12px;
+}
+
+.closeChat {
+    color: white !important;
+    font-size: 22px !important;
+}
+
+/* CHAT MESSAGES */
+
+.chatMessages {
+    flex: 1;
+    min-height: 0;
+
+    padding: 18px;
+
+    overflow-y: auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.ownMessage,
+.otherMessage {
+    max-width: 90%;
+
+    padding: 12px;
+
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+
+.ownMessage {
+    align-self: flex-end;
+    background: #4338ca;
+}
+
+.otherMessage {
+    align-self: flex-start;
+    background: #253149;
+}
+
+.ownMessage span,
+.otherMessage span {
+    font-size: 11px;
+    font-weight: 700;
+    color: #c7d2fe;
+}
+
+.ownMessage p,
+.otherMessage p {
+    margin: 5px 0 0;
+
+    font-size: 13px;
+    color: #ffffff;
+
+    white-space: pre-wrap;
+}
+
+/* EMPTY CHAT */
+
+.emptyChat {
+    margin: auto;
+    text-align: center;
+    color: #8b98ad;
+}
+
+.emptyChat svg {
+    font-size: 38px;
+}
+
+.emptyChat p {
+    color: white;
+    margin-bottom: 5px;
+}
+
+.emptyChat span {
+    font-size: 12px;
+}
+
+/* CHAT INPUT */
+
+
+/* =========================================
+   CHAT INPUT - FIX TEXT VISIBILITY
+========================================= */
+
+.chatInput {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    border-top: 1px solid #303b52;
+}
+
+.chatInput .MuiTextField-root {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Input background and text */
+
+.chatInput .MuiOutlinedInput-root {
+    color: #ffffff !important;
+    background: #0f172a !important;
+    border-radius: 10px;
+}
+
+/* Typed message */
+
+.chatInput .MuiInputBase-input {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    caret-color: #ffffff !important;
+}
+
+/* Placeholder */
+
+.chatInput .MuiInputBase-input::placeholder {
+    color: #94a3b8 !important;
+    opacity: 1 !important;
+}
+
+/* Default border */
+
+.chatInput .MuiOutlinedInput-notchedOutline {
+    border-color: #475569 !important;
+}
+
+/* Hover border */
+
+.chatInput .MuiOutlinedInput-root:hover
+.MuiOutlinedInput-notchedOutline {
+    border-color: #818cf8 !important;
+}
+
+/* Focus border */
+
+.chatInput .MuiOutlinedInput-root.Mui-focused
+.MuiOutlinedInput-notchedOutline {
+    border-color: #818cf8 !important;
+}
+
+/* Send button */
+
+.chatInput button {
+    background: #6366f1 !important;
+    color: #ffffff !important;
+    text-transform: none !important;
+    border-radius: 10px !important;
+    min-width: 65px;
+    font-weight: 600 !important;
+}
+
+.chatInput button:hover {
+    background: #4f46e5 !important;
+}
+
+
+/* =========================================
+   BOTTOM CONTROL BAR
+========================================= */
+
+.controlBar {
+    flex-shrink: 0;
+    min-height: 88px;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 5px;
+
+    background: #11182a;
+    border-top: 1px solid #263149;
+}
+
+/* CONTROL GROUP */
+
+.controlGroup {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 15px;
+}
+
+/* NORMAL CONTROLS */
+
+.controlButton {
+    width: 49px;
+    height: 49px;
+
+    color: #e2e8f0 !important;
+    background: #253149 !important;
+
+    transition: 0.2s ease !important;
+}
+
+.controlButton:hover {
+    background: #35445f !important;
+    transform: translateY(-2px);
+}
+
+/* ACTIVE CONTROL */
+
+.controlActive {
+    background: #4338ca !important;
+}
+
+/* DISABLED MIC / CAMERA */
+
+.controlOff {
+    background: #7f1d1d !important;
+}
+
+.controlOff:hover {
+    background: #991b1b !important;
+}
+
+.controlButton.Mui-disabled {
+    color: #64748b !important;
+    background: #1e293b !important;
+}
+
+/* END CALL */
+
+.endCallButton {
+    width: 57px;
+    height: 49px;
+
+    border-radius: 14px !important;
+
+    color: white !important;
+    background: #dc2626 !important;
+}
+
+.endCallButton:hover {
+    background: #b91c1c !important;
+}
+
+/* CONTROL FOOTER */
+
+.controlFooterText {
+    color: #77849a;
+    font-size: 10px;
+}
+
+/* =========================================
+   SCROLLBARS
+========================================= */
+
+.chatMessages::-webkit-scrollbar,
+.participantStrip::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+}
+
+.chatMessages::-webkit-scrollbar-thumb,
+.participantStrip::-webkit-scrollbar-thumb {
+    background: #394762;
+    border-radius: 10px;
+}
+
+/* =========================================
+   TABLET RESPONSIVENESS
+========================================= */
+
+@media (max-width: 850px) {
+
+    .lobbyCard {
+        grid-template-columns: 1fr;
+        max-width: 550px;
+    }
+
+    .lobbyCard > .brand,
+    .lobbyFooter {
+        grid-column: auto;
+    }
+
+    .meetingMain {
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .chatSidebar {
+        flex-basis: 260px;
+        width: 260px;
+        min-width: 230px;
+    }
+
+    .participantTile {
+        flex-basis: 155px;
+    }
+
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 600px) {
+
+    .lobbyWrapper {
+        padding: 15px;
+    }
+
+    .lobbyCard {
+        padding: 22px;
+        gap: 20px;
+    }
+
+    .lobbyContent h1 {
+        font-size: 32px;
+    }
+
+    .meetingContainer {
+        height: 100dvh;
+        min-height: 0;
+    }
+
+    .meetingHeader {
+        height: 60px;
+        min-height: 60px;
+        padding: 0 12px;
+    }
+
+    .meetingHeader .brand {
+        font-size: 17px;
+        gap: 5px;
+    }
+
+    .meetingHeader .brand svg {
+        font-size: 23px;
+    }
+
+    .meetingInfo {
+        font-size: 10px;
+        padding: 7px 9px;
+    }
+
+    .userInfo {
+        font-size: 11px;
+    }
+
+    .meetingMain {
+        flex-direction: column;
+        padding: 10px;
+        gap: 10px;
+    }
+
+    .conferenceArea {
+        width: 100%;
+        flex: 1;
+        min-height: 0;
+    }
+
+    .mainVideoCard {
+        min-height: 0;
+        border-radius: 13px;
+    }
+
+    .participantStrip {
+        min-height: 95px;
+        max-height: 105px;
+        justify-content: flex-start;
+    }
+
+    .participantTile {
+        flex-basis: 135px;
+        min-width: 135px;
+        height: 90px;
+    }
+
+    .chatSidebar {
+        flex: 1;
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+        min-height: 180px;
+    }
+
+    .controlBar {
+        min-height: 78px;
+    }
+
+    .controlGroup {
+        gap: 10px;
+    }
+
+    .controlButton {
+        width: 43px;
+        height: 43px;
+    }
+
+    .endCallButton {
+        width: 48px;
+        height: 43px;
+    }
+
+    .controlFooterText {
+        font-size: 9px;
+    }
+
+}
+
