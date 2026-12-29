@@ -3509,3 +3509,29 @@ nav {
 }
 
 
+/* Center Quick Links section */
+.footerLinks {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+/* Center Quick Links heading */
+.footerLinks h3 {
+    text-align: center;
+    width: 100%;
+}
+
+/* Center the buttons */
+.footerLinks a,
+.footerLinks button {
+    width: 100%;
+    text-align: center;
+}
+
+
