@@ -3443,6 +3443,69 @@ nav {
 
 
 
+/* =========================================
+   FOOTER QUICK LINKS
+========================================= */
 
+.footerLinks button,
+.footerLinks a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 42px;
+    padding: 11px 16px;
+
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 9px;
+
+    color: #cbd5e1;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+
+    transition: all 0.3s ease;
+}
+
+/* HOVER EFFECT */
+
+.footerLinks button:hover,
+.footerLinks a:hover {
+    color: #111827;
+
+    background: linear-gradient(
+        135deg,
+        #ffad45,
+        #ff7830
+    );
+
+    border-color: #ff9839;
+
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 7px 18px rgba(255, 146, 56, 0.2);
+}
+
+/* CLICK EFFECT */
+
+.footerLinks button:active,
+.footerLinks a:active {
+    transform: translateY(-1px);
+}
+
+/* KEYBOARD FOCUS */
+
+.footerLinks button:focus-visible,
+.footerLinks a:focus-visible {
+    outline: 2px solid #ff9839;
+    outline-offset: 3px;
+}
 
 
