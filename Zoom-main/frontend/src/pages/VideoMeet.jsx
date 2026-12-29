@@ -1250,7 +1250,7 @@
 
 // }
 
-
+```jsx
 import React, {
     useEffect,
     useRef,
@@ -1292,7 +1292,6 @@ const peerConfigConnections = {
 
 export default function VideoMeetComponent() {
 
-    // NAVIGATION
     const navigate = useNavigate();
 
     // REFS
@@ -1307,7 +1306,6 @@ export default function VideoMeetComponent() {
 
     // AUTH CONTEXT
     const { addToUserHistory } = useContext(AuthContext);
-
 
     // STATES
     const [videoAvailable, setVideoAvailable] = useState(true);
@@ -1335,39 +1333,37 @@ export default function VideoMeetComponent() {
     );
 
 
-    // CHECK SCREEN SHARING AVAILABILITY
+    // SCREEN SHARING AVAILABILITY
     useEffect(() => {
+
         if (navigator.mediaDevices?.getDisplayMedia) {
             setScreenAvailable(true);
         }
+
     }, []);
 
 
-    // UPDATE LOCAL VIDEO
+    // UPDATE VIDEO
     useEffect(() => {
 
         localStreamRef.current?.getVideoTracks().forEach(track => {
-
             track.enabled = video;
-
         });
 
     }, [video]);
 
 
-    // UPDATE LOCAL AUDIO
+    // UPDATE AUDIO
     useEffect(() => {
 
         localStreamRef.current?.getAudioTracks().forEach(track => {
-
             track.enabled = audio;
-
         });
 
     }, [audio]);
 
 
-    // UPDATE REMOTE VIDEO
+    // UPDATE REMOTE VIDEOS
     useEffect(() => {
 
         videoRef.current = videos;
@@ -1375,7 +1371,7 @@ export default function VideoMeetComponent() {
     }, [videos]);
 
 
-    // SAVE MEETING TO PERSONAL HISTORY
+    // SAVE MEETING HISTORY
     const saveMeetingParticipants = async (participantData) => {
 
         const names = [
@@ -1388,26 +1384,13 @@ export default function VideoMeetComponent() {
             )
         ];
 
-        if (!names.includes(username.trim())) {
-            return;
-        }
+        if (!names.includes(username.trim())) return;
 
         if (!names.length) return;
 
-        console.log("Saving meeting for:", username);
-        console.log("Meeting participants:", names);
-
         try {
 
-            const response = await addToUserHistory(
-                meetingCode,
-                names
-            );
-
-            console.log(
-                "Personal meeting history saved:",
-                response
-            );
+            await addToUserHistory(meetingCode, names);
 
         } catch (error) {
 
@@ -1417,6 +1400,7 @@ export default function VideoMeetComponent() {
             );
 
         }
+
     };
 
 
@@ -1426,7 +1410,6 @@ export default function VideoMeetComponent() {
         try {
 
             const signal = JSON.parse(message);
-
             const connection = connections.current[fromId];
 
             if (!connection || fromId === socketIdRef.current) {
@@ -1454,6 +1437,7 @@ export default function VideoMeetComponent() {
                     );
 
                 }
+
             }
 
             if (signal.ice) {
@@ -1469,6 +1453,7 @@ export default function VideoMeetComponent() {
             console.error("WebRTC signaling error:", error);
 
         }
+
     };
 
 
@@ -1548,6 +1533,7 @@ export default function VideoMeetComponent() {
         }
 
         return connection;
+
     };
 
 
@@ -1577,16 +1563,15 @@ export default function VideoMeetComponent() {
             console.error("Offer creation error:", error);
 
         }
+
     };
 
 
     // SOCKET CONNECTION
     const connectToSocketServer = () => {
 
-        // Prevent duplicate connections if the join action is triggered twice.
         if (socketRef.current?.connected) return;
 
-        // Always connect to the backend URL from frontend/.env.
         if (!server) {
             console.error("VITE_API_URL is not configured.");
             return;
@@ -1600,94 +1585,111 @@ export default function VideoMeetComponent() {
             reconnectionDelay: 2000
         });
 
-        // Register listeners once, outside the connect callback, so reconnects
-        // do not add duplicate event handlers.
         socketRef.current.on("signal", gotMessageFromServer);
 
         // PARTICIPANTS UPDATE
-        socketRef.current.on("participants-update", (data) => {
-            console.log("Participants received:", data);
+        socketRef.current.on("participants-update", data => {
+
             setParticipants(data);
             saveMeetingParticipants(data);
+
         });
 
         // CHAT MESSAGE
         socketRef.current.on("chat-message", addMessage);
 
         // USER LEFT
-        socketRef.current.on("user-left", (id) => {
+        socketRef.current.on("user-left", id => {
+
             connections.current[id]?.close();
+
             delete connections.current[id];
 
             setVideos(previous =>
-                previous.filter(participant => participant.socketId !== id)
+                previous.filter(
+                    participant => participant.socketId !== id
+                )
             );
+
         });
 
         // USER JOINED
         socketRef.current.on("user-joined", (id, clients) => {
+
             clients.forEach(participantId => {
+
                 if (participantId === socketIdRef.current) return;
+
                 createPeerConnection(participantId);
+
             });
 
             if (id === socketIdRef.current) {
+
                 Object.keys(connections.current).forEach(createOffer);
+
             }
+
         });
 
+        // SOCKET CONNECTED
         socketRef.current.on("connect", () => {
+
             socketIdRef.current = socketRef.current.id;
 
             console.log(
                 "Connected to meeting server:",
-                socketIdRef.current,
-                "Backend:",
-                server
+                socketIdRef.current
             );
 
-            // Join (or rejoin after a reconnect) once the socket is connected.
             socketRef.current.emit(
                 "join-call",
                 window.location.href,
                 username.trim()
             );
+
         });
 
-        socketRef.current.on("connect_error", (error) => {
+        socketRef.current.on("connect_error", error => {
+
             console.error("Socket connection error:", error.message);
+
         });
 
-        socketRef.current.on("disconnect", (reason) => {
+        socketRef.current.on("disconnect", reason => {
+
             console.log("Socket disconnected:", reason);
+
         });
 
     };
 
 
-    // JOIN MEETING AND REQUEST CAMERA/MICROPHONE PERMISSIONS
+    // JOIN MEETING
     const connect = async () => {
 
         const name = username.trim();
 
         if (!name) return;
 
-        // Request media directly from the Join Meeting click.
-        // This is more reliable on Android Chrome than requesting it
-        // automatically when the component first loads.
         try {
 
             if (!navigator.mediaDevices?.getUserMedia) {
+
                 throw new Error(
                     "Camera and microphone are not supported or this page is not using a secure connection."
                 );
+
             }
 
             const stream = await navigator.mediaDevices.getUserMedia({
+
                 video: {
                     facingMode: "user"
                 },
+
                 audio: true
+
             });
 
             localStreamRef.current = stream;
@@ -1703,7 +1705,9 @@ export default function VideoMeetComponent() {
             setAudio(stream.getAudioTracks().length > 0);
 
             if (localVideoref.current) {
+
                 localVideoref.current.srcObject = stream;
+
             }
 
         } catch (error) {
@@ -1715,15 +1719,19 @@ export default function VideoMeetComponent() {
             setVideo(false);
             setAudio(false);
 
-            if (error.name === "NotAllowedError" ||
-                error.name === "PermissionDeniedError") {
+            if (
+                error.name === "NotAllowedError" ||
+                error.name === "PermissionDeniedError"
+            ) {
 
                 alert(
-                    "Camera and microphone permission was blocked. Allow both permissions for this website in Android Chrome site settings, then reload and try again."
+                    "Camera and microphone permission was blocked. Allow both permissions in your browser settings, then reload and try again."
                 );
 
-            } else if (error.name === "NotFoundError" ||
-                       error.name === "DevicesNotFoundError") {
+            } else if (
+                error.name === "NotFoundError" ||
+                error.name === "DevicesNotFoundError"
+            ) {
 
                 alert(
                     "No camera or microphone was found on this device."
@@ -1737,10 +1745,12 @@ export default function VideoMeetComponent() {
                 );
 
             }
+
         }
 
         setUsername(name);
         setAskForUsername(false);
+
         connectToSocketServer();
 
     };
@@ -1750,9 +1760,7 @@ export default function VideoMeetComponent() {
     const handleAudio = () => {
 
         if (audioAvailable) {
-
             setAudio(previous => !previous);
-
         }
 
     };
@@ -1762,9 +1770,7 @@ export default function VideoMeetComponent() {
     const handleVideo = () => {
 
         if (videoAvailable) {
-
             setVideo(previous => !previous);
-
         }
 
     };
@@ -1776,8 +1782,8 @@ export default function VideoMeetComponent() {
         if (screen) {
 
             stopScreenSharing();
-
             return;
+
         }
 
         try {
@@ -1809,9 +1815,7 @@ export default function VideoMeetComponent() {
             );
 
             if (localVideoref.current) {
-
                 localVideoref.current.srcObject = stream;
-
             }
 
             setScreen(true);
@@ -1833,9 +1837,7 @@ export default function VideoMeetComponent() {
         const cameraTrack = cameraTrackRef.current;
 
         if (screenTrackRef.current) {
-
             screenTrackRef.current.stop();
-
         }
 
         if (cameraTrack) {
@@ -1854,12 +1856,12 @@ export default function VideoMeetComponent() {
                 })
             );
 
-            if (localVideoref.current && localStreamRef.current) {
+        }
 
-                localVideoref.current.srcObject =
-                    localStreamRef.current;
+        if (localVideoref.current && localStreamRef.current) {
 
-            }
+            localVideoref.current.srcObject =
+                localStreamRef.current;
 
         }
 
@@ -1870,59 +1872,39 @@ export default function VideoMeetComponent() {
     };
 
 
-    // END CALL - RETURN HOME WITHOUT LOGGING OUT
+    // END CALL
     const handleEndCall = () => {
 
         console.log("Ending meeting...");
 
-        // Close all peer connections
         Object.values(connections.current).forEach(connection => {
-
             connection.close();
-
         });
 
         connections.current = {};
 
-        // Stop screen sharing
-        if (screenTrackRef.current) {
+        screenTrackRef.current?.stop();
+        screenTrackRef.current = null;
 
-            screenTrackRef.current.stop();
+        localStreamRef.current?.getTracks().forEach(track => {
+            track.stop();
+        });
 
-            screenTrackRef.current = null;
+        localStreamRef.current = null;
 
-        }
-
-        // Stop camera and microphone
-        if (localStreamRef.current) {
-
-            localStreamRef.current.getTracks().forEach(track => {
-
-                track.stop();
-
-            });
-
-            localStreamRef.current = null;
-
-        }
-
-        // Disconnect Socket.IO
         if (socketRef.current) {
 
             socketRef.current.disconnect();
-
             socketRef.current = null;
 
         }
 
-        // Clear meeting-only UI state
         setVideos([]);
         setParticipants({});
         setMessages([]);
         setMessage("");
         setModal(false);
 
-        // Do not remove the localStorage token.
         navigate("/home");
 
     };
@@ -1932,18 +1914,14 @@ export default function VideoMeetComponent() {
     const openChat = () => {
 
         setModal(true);
-
         setNewMessages(0);
 
     };
 
     const closeChat = () => setModal(false);
 
-
     const handleMessage = event => {
-
         setMessage(event.target.value);
-
     };
 
 
@@ -1958,9 +1936,7 @@ export default function VideoMeetComponent() {
         ]);
 
         if (socketIdSender !== socketIdRef.current) {
-
             setNewMessages(previous => previous + 1);
-
         }
 
     };
@@ -1989,9 +1965,7 @@ export default function VideoMeetComponent() {
         return () => {
 
             Object.values(connections.current).forEach(connection => {
-
                 connection.close();
-
             });
 
             connections.current = {};
@@ -2001,9 +1975,7 @@ export default function VideoMeetComponent() {
             screenTrackRef.current?.stop();
 
             localStreamRef.current?.getTracks().forEach(track => {
-
                 track.stop();
-
             });
 
         };
@@ -2011,8 +1983,8 @@ export default function VideoMeetComponent() {
     }, []);
 
 
-    // GET PARTICIPANT NAME
-    const getParticipantName = (socketId) => {
+    // PARTICIPANT NAME
+    const getParticipantName = socketId => {
 
         return participants[socketId] ||
             `Participant ${socketId.slice(0, 6)}`;
@@ -2136,6 +2108,9 @@ export default function VideoMeetComponent() {
 
                         </div>
 
+
+                        {/* LOCAL CAMERA PREVIEW */}
+
                         <div className={styles.previewContainer}>
 
                             <video
@@ -2143,7 +2118,7 @@ export default function VideoMeetComponent() {
                                 autoPlay
                                 muted
                                 playsInline
-                                className={styles.previewVideo}
+                                className={`${styles.previewVideo} ${styles.localMirror}`}
                             />
 
                             {!videoAvailable && (
@@ -2161,6 +2136,7 @@ export default function VideoMeetComponent() {
                             </span>
 
                         </div>
+
 
                         <div className={styles.lobbyFooter}>
                             Secure video meetings · Real-time collaboration
@@ -2192,6 +2168,7 @@ export default function VideoMeetComponent() {
 
                     </header>
 
+
                     <main className={styles.meetingMain}>
 
                         <section className={styles.conferenceArea}>
@@ -2207,10 +2184,12 @@ export default function VideoMeetComponent() {
 
                                     : renderVideo(
                                         localStreamRef.current,
-                                        styles.mainVideo,
+                                        `${styles.mainVideo} ${styles.localMirror}`,
                                         true
                                     )
+
                                 }
+
 
                                 {videos.length === 0 &&
                                     !video &&
@@ -2222,6 +2201,7 @@ export default function VideoMeetComponent() {
                                         </div>
 
                                     )}
+
 
                                 <div className={styles.videoName}>
 
@@ -2240,6 +2220,8 @@ export default function VideoMeetComponent() {
                             </div>
 
 
+                            {/* PARTICIPANT STRIP */}
+
                             <div className={styles.participantStrip}>
 
                                 {videos.length > 0 && (
@@ -2248,7 +2230,7 @@ export default function VideoMeetComponent() {
 
                                         {renderVideo(
                                             localStreamRef.current,
-                                            styles.tileVideo,
+                                            `${styles.tileVideo} ${styles.localMirror}`,
                                             true
                                         )}
 
@@ -2295,6 +2277,8 @@ export default function VideoMeetComponent() {
 
                         </section>
 
+
+                        {/* CHAT SIDEBAR */}
 
                         {showModal && (
 
@@ -2357,7 +2341,6 @@ export default function VideoMeetComponent() {
 
                                 <div className={styles.chatInput}>
 
-                                    {/* CHAT INPUT - VISIBILITY FIX */}
                                     <TextField
                                         fullWidth
                                         size="small"
@@ -2415,6 +2398,8 @@ export default function VideoMeetComponent() {
 
                     </main>
 
+
+                    {/* CONTROL BAR */}
 
                     <footer className={styles.controlBar}>
 
@@ -2499,3 +2484,4 @@ export default function VideoMeetComponent() {
     );
 
 }
+```
