@@ -1,6 +1,5 @@
-
 import axios from "axios";
-
+import httpStatus from "http-status";
 import {
     createContext,
     useState,
@@ -8,23 +7,19 @@ import {
 } from "react";
 
 import { useNavigate } from "react-router-dom";
-
 import server from "../environment";
 
 export const AuthContext = createContext({});
 
-// AXIOS CLIENT
 const client = axios.create({
-
     baseURL: `${server}/api/v1/users`,
 
-    // We use localStorage tokens, not cookies.
+    // Authentication uses localStorage tokens.
     withCredentials: false,
 
     headers: {
         "Content-Type": "application/json"
     }
-
 });
 
 export const AuthProvider = ({ children }) => {
@@ -52,7 +47,16 @@ export const AuthProvider = ({ children }) => {
                 }
             );
 
-            return response.data;
+            if (response.status === httpStatus.CREATED) {
+
+                // Always return a string, never an object.
+                return typeof response.data?.message === "string"
+                    ? response.data.message
+                    : "Registration successful! Please login.";
+
+            }
+
+            return "Registration completed.";
 
         } catch (error) {
 
@@ -82,30 +86,33 @@ export const AuthProvider = ({ children }) => {
                 }
             );
 
-            const token = response.data.token;
+            if (response.status === httpStatus.OK) {
 
-            if (!token) {
-                throw new Error(
-                    "Authentication token not received"
+                const token = response.data?.token;
+
+                if (!token) {
+                    throw new Error(
+                        "Authentication token not received."
+                    );
+                }
+
+                // SAVE TOKEN
+                localStorage.setItem("token", token);
+
+                localStorage.setItem(
+                    "username",
+                    username
                 );
+
+                // UPDATE USER DATA
+                setUserData({
+                    username
+                });
+
+                navigate("/home");
+
+                return response.data;
             }
-
-            // SAVE TOKEN
-            localStorage.setItem("token", token);
-
-            // SAVE USER DATA
-            localStorage.setItem(
-                "username",
-                username
-            );
-
-            setUserData({
-                username
-            });
-
-            navigate("/home");
-
-            return response.data;
 
         } catch (error) {
 
@@ -124,12 +131,7 @@ export const AuthProvider = ({ children }) => {
 
         const token = localStorage.getItem("token");
 
-        // Prevent undefined token requests
         if (!token) {
-
-            console.warn(
-                "User is not authenticated."
-            );
 
             return [];
 
@@ -146,7 +148,9 @@ export const AuthProvider = ({ children }) => {
                 }
             );
 
-            return response.data;
+            return Array.isArray(response.data)
+                ? response.data
+                : [];
 
         } catch (error) {
 
@@ -161,7 +165,7 @@ export const AuthProvider = ({ children }) => {
     }, []);
 
 
-    // ADD MEETING TO USER HISTORY
+    // ADD MEETING TO HISTORY
     const addToUserHistory = useCallback(async (
         meetingCode,
         participants = []
@@ -169,7 +173,7 @@ export const AuthProvider = ({ children }) => {
 
         const token = localStorage.getItem("token");
 
-        // GUEST USERS SHOULD NOT SAVE PERSONAL HISTORY
+        // Guest users cannot save personal history.
         if (!token) {
 
             console.log(
@@ -193,8 +197,7 @@ export const AuthProvider = ({ children }) => {
             );
 
             console.log(
-                "Meeting history saved successfully:",
-                response.data
+                "Meeting history saved successfully."
             );
 
             return response.data;
