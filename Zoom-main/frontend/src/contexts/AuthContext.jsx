@@ -1,203 +1,261 @@
-// import axios from "axios";
-// import httpStatus from "http-status";
-// import { createContext, useState } from "react";
-// import { useNavigate } from "react-router-dom";
-// import server from "../environment";
-
-// export const AuthContext = createContext({});
-
-// const client = axios.create({
-//     baseURL: `${server}/api/v1/users`
-// });
-
-// export const AuthProvider = ({ children }) => {
-
-//     const [userData, setUserData] = useState({});
-//     const navigate = useNavigate();
-
-//     // REGISTER
-//     const handleRegister = async (name, username, password) => {
-//         const request = await client.post("/register", {
-//             name, username, password
-//         });
-
-//         if (request.status === httpStatus.CREATED) {
-//             return request.data.message;
-//         }
-//     };
-
-//     // LOGIN
-//     const handleLogin = async (username, password) => {
-//         const request = await client.post("/login", {
-//             username, password
-//         });
-
-//         if (request.status === httpStatus.OK) {
-//             localStorage.setItem("token", request.data.token);
-//             setUserData({ username });
-//             navigate("/home");
-//             return request.data;
-//         }
-//     };
-
-//     // GET USER MEETING HISTORY
-//     const getHistoryOfUser = async () => {
-//         const request = await client.get("/get_all_activity", {
-//             params: { token: localStorage.getItem("token") }
-//         });
-
-//         return request.data;
-//     };
-
-//     // ADD MEETING TO HISTORY
-//     const addToUserHistory = async (meetingCode, participants = []) => {
-//         const request = await client.post("/add_to_activity", {
-//             token: localStorage.getItem("token"),
-//             meeting_code: meetingCode,
-//             participants
-//         });
-
-//         return request.data;
-//     };
-
-//     const data = {
-//         userData,
-//         setUserData,
-//         handleRegister,
-//         handleLogin,
-//         getHistoryOfUser,
-//         addToUserHistory
-//     };
-
-//     return (
-//         <AuthContext.Provider value={data}>
-//             {children}
-//         </AuthContext.Provider>
-//     );
-// };
-
-// export default AuthProvider;
-
-
-
 
 import axios from "axios";
-import httpStatus from "http-status";
-import { createContext, useState } from "react";
+
+import {
+    createContext,
+    useState,
+    useCallback
+} from "react";
+
 import { useNavigate } from "react-router-dom";
+
 import server from "../environment";
 
 export const AuthContext = createContext({});
 
+// AXIOS CLIENT
 const client = axios.create({
+
     baseURL: `${server}/api/v1/users`,
-    withCredentials: true,
+
+    // We use localStorage tokens, not cookies.
+    withCredentials: false,
+
     headers: {
         "Content-Type": "application/json"
     }
+
 });
 
 export const AuthProvider = ({ children }) => {
 
     const [userData, setUserData] = useState({});
+
     const navigate = useNavigate();
 
+
     // REGISTER
-    const handleRegister = async (name, username, password) => {
+    const handleRegister = async (
+        name,
+        username,
+        password
+    ) => {
+
         try {
-            const request = await client.post("/register", {
-                name,
-                username,
-                password
-            });
 
-            if (request.status === httpStatus.CREATED) {
-                return request.data.message;
-            }
+            const response = await client.post(
+                "/register",
+                {
+                    name,
+                    username,
+                    password
+                }
+            );
 
-            return request.data;
+            return response.data;
 
         } catch (error) {
-            console.error("Registration Error:", error);
+
+            console.error(
+                "Registration Error:",
+                error.response?.data || error.message
+            );
+
             throw error;
         }
     };
+
 
     // LOGIN
-    const handleLogin = async (username, password) => {
+    const handleLogin = async (
+        username,
+        password
+    ) => {
+
         try {
-            const request = await client.post("/login", {
-                username,
-                password
-            });
 
-            if (request.status === httpStatus.OK) {
+            const response = await client.post(
+                "/login",
+                {
+                    username,
+                    password
+                }
+            );
 
-                localStorage.setItem("token", request.data.token);
+            const token = response.data.token;
 
-                setUserData({
-                    username
-                });
-
-                navigate("/home");
-
-                return request.data;
+            if (!token) {
+                throw new Error(
+                    "Authentication token not received"
+                );
             }
 
+            // SAVE TOKEN
+            localStorage.setItem("token", token);
+
+            // SAVE USER DATA
+            localStorage.setItem(
+                "username",
+                username
+            );
+
+            setUserData({
+                username
+            });
+
+            navigate("/home");
+
+            return response.data;
+
         } catch (error) {
-            console.error("Login Error:", error);
+
+            console.error(
+                "Login Error:",
+                error.response?.data || error.message
+            );
+
             throw error;
         }
     };
+
 
     // GET USER MEETING HISTORY
-    const getHistoryOfUser = async () => {
+    const getHistoryOfUser = useCallback(async () => {
+
+        const token = localStorage.getItem("token");
+
+        // Prevent undefined token requests
+        if (!token) {
+
+            console.warn(
+                "User is not authenticated."
+            );
+
+            return [];
+
+        }
+
         try {
-            const request = await client.get("/get_all_activity", {
-                params: {
-                    token: localStorage.getItem("token")
+
+            const response = await client.get(
+                "/get_all_activity",
+                {
+                    params: {
+                        token
+                    }
                 }
-            });
+            );
 
-            return request.data;
+            return response.data;
 
         } catch (error) {
-            console.error("History Error:", error);
+
+            console.error(
+                "History Error:",
+                error.response?.data || error.message
+            );
+
             throw error;
         }
-    };
 
-    // ADD MEETING TO HISTORY
-    const addToUserHistory = async (meetingCode, participants = []) => {
+    }, []);
+
+
+    // ADD MEETING TO USER HISTORY
+    const addToUserHistory = useCallback(async (
+        meetingCode,
+        participants = []
+    ) => {
+
+        const token = localStorage.getItem("token");
+
+        // GUEST USERS SHOULD NOT SAVE PERSONAL HISTORY
+        if (!token) {
+
+            console.log(
+                "Guest user: Meeting history not saved."
+            );
+
+            return null;
+        }
+
         try {
-            const request = await client.post("/add_to_activity", {
-                token: localStorage.getItem("token"),
-                meeting_code: meetingCode,
-                participants
-            });
 
-            return request.data;
+            const response = await client.post(
+                "/add_to_activity",
+                {
+                    token,
+
+                    meeting_code: meetingCode,
+
+                    participants
+                }
+            );
+
+            console.log(
+                "Meeting history saved successfully:",
+                response.data
+            );
+
+            return response.data;
 
         } catch (error) {
-            console.error("Add History Error:", error);
+
+            console.error(
+                "Add History Error:",
+                error.response?.data || error.message
+            );
+
             throw error;
         }
+
+    }, []);
+
+
+    // LOGOUT
+    const handleLogout = () => {
+
+        localStorage.removeItem("token");
+
+        localStorage.removeItem("username");
+
+        setUserData({});
+
+        navigate("/auth");
+
     };
 
+
+    // CONTEXT DATA
     const data = {
+
         userData,
+
         setUserData,
+
         handleRegister,
+
         handleLogin,
+
         getHistoryOfUser,
-        addToUserHistory
+
+        addToUserHistory,
+
+        handleLogout
+
     };
+
 
     return (
+
         <AuthContext.Provider value={data}>
+
             {children}
+
         </AuthContext.Provider>
+
     );
+
 };
 
 export default AuthProvider;

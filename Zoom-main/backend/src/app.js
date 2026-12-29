@@ -3,6 +3,7 @@ import "dotenv/config";
 import express from "express";
 import { createServer } from "node:http";
 import mongoose from "mongoose";
+import cors from "cors";
 
 import { connectToSocket } from "./controllers/socketManager.js";
 import userRoutes from "./routes/users.routes.js";
@@ -12,57 +13,57 @@ const server = createServer(app);
 
 const PORT = process.env.PORT || 8000;
 
-// Allowed frontend origins
+// ALLOWED FRONTEND ORIGINS
 const allowedOrigins = [
     "http://localhost:5173",
     "https://zoom-frontend-lty1.onrender.com"
 ];
 
-// MANUAL CORS CONFIGURATION
-app.use((req, res, next) => {
-    const origin = req.headers.origin;
+// CORS CONFIGURATION
+const corsOptions = {
+    origin: function (origin, callback) {
 
-    // Allow approved frontend origins
-    if (origin && allowedOrigins.includes(origin)) {
-        res.setHeader("Access-Control-Allow-Origin", origin);
-        res.setHeader("Access-Control-Allow-Credentials", "true");
-        res.setHeader("Vary", "Origin");
-    }
-
-    // Handle preflight requests
-    if (req.method === "OPTIONS") {
-        if (origin && !allowedOrigins.includes(origin)) {
-            return res.status(403).json({
-                message: "Origin not allowed"
-            });
+        // Allow requests without an Origin header
+        // (e.g. server-to-server requests)
+        if (!origin) {
+            return callback(null, true);
         }
 
-        res.setHeader(
-            "Access-Control-Allow-Methods",
-            "GET, POST, PUT, DELETE, OPTIONS"
+        if (allowedOrigins.includes(origin)) {
+            return callback(null, origin);
+        }
+
+        console.log("Blocked CORS Origin:", origin);
+
+        return callback(
+            new Error("Not allowed by CORS")
         );
+    },
 
-        res.setHeader(
-            "Access-Control-Allow-Headers",
-            req.headers["access-control-request-headers"] ||
-            "Content-Type, Authorization"
-        );
+    // This application uses localStorage tokens,
+    // not cookie-based authentication.
+    credentials: false,
 
-        return res.status(204).end();
-    }
+    methods: [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE",
+        "OPTIONS"
+    ],
 
-    // Reject unapproved browser origins
-    if (origin && !allowedOrigins.includes(origin)) {
-        return res.status(403).json({
-            message: "Origin not allowed"
-        });
-    }
+    allowedHeaders: [
+        "Content-Type",
+        "Authorization"
+    ]
+};
 
-    next();
-});
+// APPLY CORS BEFORE ROUTES
+app.use(cors(corsOptions));
 
 // BODY PARSING
 app.use(express.json({ limit: "40kb" }));
+
 app.use(express.urlencoded({
     limit: "40kb",
     extended: true
@@ -71,26 +72,29 @@ app.use(express.urlencoded({
 // SOCKET.IO
 connectToSocket(server);
 
-// USER API ROUTES
+// API ROUTES
 app.use("/api/v1/users", userRoutes);
 
 // HOME ROUTE
 app.get("/", (req, res) => {
-    res.json({
+    res.status(200).json({
+        success: true,
         message: "Zoom Backend is Running!"
     });
 });
 
-// HOME API
 app.get("/home", (req, res) => {
-    res.json({
+    res.status(200).json({
+        success: true,
         message: "Zoom Backend is Running!"
     });
 });
 
-// DATABASE CONNECTION AND SERVER START
-const start = async () => {
+// DATABASE CONNECTION
+const startServer = async () => {
+
     try {
+
         if (!process.env.MONGO_URI) {
             throw new Error("MONGO_URI is missing");
         }
@@ -100,17 +104,27 @@ const start = async () => {
         );
 
         console.log(
-            `MongoDB Connected: ${connectionDb.connection.host}`
+            "MongoDB Connected:",
+            connectionDb.connection.host
         );
 
         server.listen(PORT, "0.0.0.0", () => {
-            console.log(`Server listening on port ${PORT}`);
+
+            console.log(
+                `Server running on port ${PORT}`
+            );
+
         });
 
     } catch (error) {
-        console.error("Server startup failed:", error);
+
+        console.error(
+            "Server startup failed:",
+            error
+        );
+
         process.exit(1);
     }
 };
 
-start();
+startServer();
