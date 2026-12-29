@@ -124,8 +124,97 @@
 // start();
 
 
-import "dotenv/config";
+// import "dotenv/config";
 
+// import express from "express";
+// import { createServer } from "node:http";
+// import mongoose from "mongoose";
+// import cors from "cors";
+
+// import { connectToSocket } from "./controllers/socketManager.js";
+// import userRoutes from "./routes/users.routes.js";
+
+// const app = express();
+// const server = createServer(app);
+
+// const PORT = process.env.PORT || 8000;
+
+// // CORS Configuration
+// const allowedOrigins = [
+//     "http://localhost:5173",
+//     process.env.FRONTEND_URL
+// ].filter(Boolean);
+
+// app.use(cors({
+//     origin: function (origin, callback) {
+//         // Allow requests without an origin (Postman, mobile apps, etc.)
+//         if (!origin || allowedOrigins.includes(origin)) {
+//             callback(null, true);
+//         } else {
+//             callback(new Error("Not allowed by CORS"));
+//         }
+//     },
+//     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+//     credentials: true
+// }));
+
+// // Middleware
+// app.use(express.json({ limit: "40kb" }));
+
+// app.use(express.urlencoded({
+//     limit: "40kb",
+//     extended: true
+// }));
+
+// // Socket.IO
+// connectToSocket(server);
+
+// // API Routes
+// app.use("/api/v1/users", userRoutes);
+
+// // Home Route
+// app.get("/", (req, res) => {
+//     res.json({
+//         message: "Zoom Backend is Running!"
+//     });
+// });
+
+// app.get("/home", (req, res) => {
+//     res.json({
+//         message: "Zoom Backend is Running!"
+//     });
+// });
+
+// // Database Connection and Server Start
+// const start = async () => {
+//     try {
+//         if (!process.env.MONGO_URI) {
+//             throw new Error("MONGO_URI is missing");
+//         }
+
+//         const connectionDb = await mongoose.connect(
+//             process.env.MONGO_URI
+//         );
+
+//         console.log(
+//             `MongoDB Connected: ${connectionDb.connection.host}`
+//         );
+
+//         server.listen(PORT, "0.0.0.0", () => {
+//             console.log(`Server listening on port ${PORT}`);
+//         });
+
+//     } catch (error) {
+//         console.error("Server startup failed:", error);
+//         process.exit(1);
+//     }
+// };
+
+// start();
+
+
+
+import "dotenv/config";
 import express from "express";
 import { createServer } from "node:http";
 import mongoose from "mongoose";
@@ -136,69 +225,49 @@ import userRoutes from "./routes/users.routes.js";
 
 const app = express();
 const server = createServer(app);
-
 const PORT = process.env.PORT || 8000;
 
-// CORS Configuration
 const allowedOrigins = [
     "http://localhost:5173",
-    process.env.FRONTEND_URL
-].filter(Boolean);
+    "https://zoom-frontend-lty1.onrender.com"
+];
 
-app.use(cors({
-    origin: function (origin, callback) {
-        // Allow requests without an origin (Postman, mobile apps, etc.)
-        if (!origin || allowedOrigins.includes(origin)) {
-            callback(null, true);
-        } else {
-            callback(new Error("Not allowed by CORS"));
-        }
-    },
+const corsOptions = {
+    origin: allowedOrigins,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
     credentials: true
-}));
+};
 
-// Middleware
+// Express CORS
+app.use(cors(corsOptions));
+
 app.use(express.json({ limit: "40kb" }));
-
-app.use(express.urlencoded({
-    limit: "40kb",
-    extended: true
-}));
+app.use(express.urlencoded({ limit: "40kb", extended: true }));
 
 // Socket.IO
 connectToSocket(server);
 
-// API Routes
+// API routes
 app.use("/api/v1/users", userRoutes);
 
-// Home Route
 app.get("/", (req, res) => {
-    res.json({
-        message: "Zoom Backend is Running!"
-    });
+    res.json({ message: "Zoom Backend is Running!" });
 });
 
 app.get("/home", (req, res) => {
-    res.json({
-        message: "Zoom Backend is Running!"
-    });
+    res.json({ message: "Zoom Backend is Running!" });
 });
 
-// Database Connection and Server Start
 const start = async () => {
     try {
         if (!process.env.MONGO_URI) {
             throw new Error("MONGO_URI is missing");
         }
 
-        const connectionDb = await mongoose.connect(
-            process.env.MONGO_URI
-        );
+        const connectionDb = await mongoose.connect(process.env.MONGO_URI);
 
-        console.log(
-            `MongoDB Connected: ${connectionDb.connection.host}`
-        );
+        console.log(`MongoDB Connected: ${connectionDb.connection.host}`);
 
         server.listen(PORT, "0.0.0.0", () => {
             console.log(`Server listening on port ${PORT}`);
