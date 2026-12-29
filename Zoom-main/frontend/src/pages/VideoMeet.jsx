@@ -1250,7 +1250,7 @@
 
 // }
 
-```jsx
+
 import React, {
     useEffect,
     useRef,
@@ -2484,4 +2484,3 @@ export default function VideoMeetComponent() {
     );
 
 }
-```
