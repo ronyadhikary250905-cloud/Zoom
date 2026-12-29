@@ -3536,3 +3536,14 @@ nav {
 }
 
 
+/* Move Quick Links slightly left */
+.footerLinks {
+    transform: translateX(-30px);
+}
+
+/* Responsive adjustment */
+@media (max-width: 768px) {
+    .footerLinks {
+        transform: translateX(0);
+    }
+}
