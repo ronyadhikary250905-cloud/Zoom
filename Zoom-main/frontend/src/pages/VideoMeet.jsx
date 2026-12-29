@@ -1303,13 +1303,14 @@ export default function VideoMeetComponent() {
     const localStreamRef = useRef(null);
     const cameraTrackRef = useRef(null);
     const screenTrackRef = useRef(null);
+    const mediaRequestRef = useRef(null);
 
     // AUTH CONTEXT
     const { addToUserHistory } = useContext(AuthContext);
 
     // STATES
-    const [videoAvailable, setVideoAvailable] = useState(true);
-    const [audioAvailable, setAudioAvailable] = useState(true);
+    const [videoAvailable, setVideoAvailable] = useState(false);
+    const [audioAvailable, setAudioAvailable] = useState(false);
     const [screenAvailable, setScreenAvailable] = useState(false);
 
     const [video, setVideo] = useState(true);
@@ -1331,6 +1332,91 @@ export default function VideoMeetComponent() {
     const meetingCode = decodeURIComponent(
         window.location.pathname.substring(1)
     );
+
+
+    // START CAMERA FOR LOBBY PREVIEW
+    useEffect(() => {
+
+        let cancelled = false;
+
+        const startCameraPreview = async () => {
+
+            try {
+
+                if (!navigator.mediaDevices?.getUserMedia) {
+                    throw new Error(
+                        "Camera access is not supported. Please use HTTPS."
+                    );
+                }
+
+                const request = navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: "user"
+                    },
+                    audio: false
+                });
+
+                mediaRequestRef.current = request;
+
+                const stream = await request;
+
+                if (cancelled) {
+
+                    stream.getTracks().forEach(track => track.stop());
+
+                    return;
+                }
+
+                localStreamRef.current = stream;
+
+                window.localStream = stream;
+
+                cameraTrackRef.current =
+                    stream.getVideoTracks()[0] || null;
+
+                setVideoAvailable(!!cameraTrackRef.current);
+                setVideo(!!cameraTrackRef.current);
+
+                if (localVideoref.current) {
+
+                    localVideoref.current.srcObject = stream;
+
+                    await localVideoref.current.play().catch(error => {
+                        console.warn("Camera preview playback:", error);
+                    });
+
+                }
+
+            } catch (error) {
+
+                console.error("Camera preview error:", error);
+
+                if (!cancelled) {
+
+                    setVideoAvailable(false);
+                    setVideo(false);
+
+                }
+
+            } finally {
+
+                if (mediaRequestRef.current) {
+                    mediaRequestRef.current = null;
+                }
+
+            }
+
+        };
+
+        startCameraPreview();
+
+        return () => {
+
+            cancelled = true;
+
+        };
+
+    }, []);
 
 
     // SCREEN SHARING AVAILABILITY
@@ -1682,29 +1768,96 @@ export default function VideoMeetComponent() {
 
             }
 
-            const stream = await navigator.mediaDevices.getUserMedia({
+            let stream = localStreamRef.current;
 
-                video: {
-                    facingMode: "user"
-                },
+            // WAIT FOR LOBBY CAMERA REQUEST IF STILL PENDING
+            if (!stream && mediaRequestRef.current) {
 
-                audio: true
+                try {
 
-            });
+                    stream = await mediaRequestRef.current;
 
-            localStreamRef.current = stream;
-            window.localStream = stream;
+                    localStreamRef.current = stream;
+
+                } catch (error) {
+
+                    console.warn("Lobby camera request failed:", error);
+
+                }
+
+            }
+
+            // GET CAMERA IF LOBBY PREVIEW DID NOT START
+            if (!stream) {
+
+                try {
+
+                    stream = await navigator.mediaDevices.getUserMedia({
+                        video: {
+                            facingMode: "user"
+                        },
+                        audio: false
+                    });
+
+                    localStreamRef.current = stream;
+
+                    window.localStream = stream;
+
+                } catch (error) {
+
+                    console.warn("Camera unavailable:", error);
+
+                }
+
+            }
+
+            // REQUEST MICROPHONE ONLY WHEN JOINING
+            try {
+
+                const audioStream =
+                    await navigator.mediaDevices.getUserMedia({
+                        video: false,
+                        audio: true
+                    });
+
+                const audioTracks = audioStream.getAudioTracks();
+
+                if (!stream) {
+                    stream = new MediaStream();
+                }
+
+                audioTracks.forEach(track => {
+
+                    stream.addTrack(track);
+
+                });
+
+                localStreamRef.current = stream;
+
+                window.localStream = stream;
+
+                setAudioAvailable(audioTracks.length > 0);
+                setAudio(audioTracks.length > 0);
+
+            } catch (audioError) {
+
+                console.warn(
+                    "Microphone permission error:",
+                    audioError
+                );
+
+                setAudioAvailable(false);
+                setAudio(false);
+
+            }
 
             cameraTrackRef.current =
-                stream.getVideoTracks()[0] || null;
+                stream?.getVideoTracks()[0] || null;
 
             setVideoAvailable(!!cameraTrackRef.current);
-            setAudioAvailable(stream.getAudioTracks().length > 0);
-
             setVideo(!!cameraTrackRef.current);
-            setAudio(stream.getAudioTracks().length > 0);
 
-            if (localVideoref.current) {
+            if (localVideoref.current && stream) {
 
                 localVideoref.current.srcObject = stream;
 
@@ -1712,39 +1865,12 @@ export default function VideoMeetComponent() {
 
         } catch (error) {
 
-            console.error("Camera/Microphone permission error:", error);
+            console.error("Camera/Microphone error:", error);
 
             setVideoAvailable(false);
             setAudioAvailable(false);
             setVideo(false);
             setAudio(false);
-
-            if (
-                error.name === "NotAllowedError" ||
-                error.name === "PermissionDeniedError"
-            ) {
-
-                alert(
-                    "Camera and microphone permission was blocked. Allow both permissions in your browser settings, then reload and try again."
-                );
-
-            } else if (
-                error.name === "NotFoundError" ||
-                error.name === "DevicesNotFoundError"
-            ) {
-
-                alert(
-                    "No camera or microphone was found on this device."
-                );
-
-            } else {
-
-                alert(
-                    "Unable to access camera or microphone: " +
-                    (error.message || "Unknown error")
-                );
-
-            }
 
         }
 
